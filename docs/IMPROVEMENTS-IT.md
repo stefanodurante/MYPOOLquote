@@ -46,8 +46,8 @@ coerenti badge, metadati e PWA.
    configurazione dei preventivi.
 2. Permettere la gestione dei clienti e dei preventivi.
 3. Permettere cataloghi, prezzi e modelli propri.
-4. Usare i dati fiscali e il marchio del professionista nel PDF.
-5. Aggiungere dashboard professionale con stati, ricerca e storico.
+4. [x] Usare i dati fiscali e il marchio del professionista nel PDF.
+5. [x] Aggiungere dashboard professionale con stati, ricerca e storico.
 
 ### P2 — Accesso del cliente finale
 
@@ -77,6 +77,25 @@ profilo in `/professional/onboarding` e `/professional/profile`. I dati
 obbligatori sono validati lato server e vengono usati nel PDF: ragione sociale,
 Partita IVA, indirizzo, contatti, prefisso, piè di pagina e URL del logo.
 La migrazione sicura si applica con `npm run db:push`.
+
+## Attività ancora da completare
+
+1. **Gestione dei clienti finali**: permettere al professionista di creare,
+   modificare, collegare e consultare clienti e preventivi.
+2. **Catalogo per organizzazione**: permettere a ogni professionista di gestire
+   modelli, prezzi e template senza modificare altre organizzazioni.
+3. **Accesso del cliente finale**: link sicuri, visualizzazione, invio,
+   accettazione/rifiuto e notifiche email.
+4. **Localizzazione completa**: italiano, spagnolo e inglese, mantenendo
+   l'italiano come lingua iniziale.
+5. **Render di produzione**: sostituire l'immagine del catalogo con un provider
+   reale e inserire il render nel PDF.
+6. **Operatività in produzione**: monitoring, backup verificati, limiti d'uso,
+   piani e abbonamenti.
+
+Per preparare utenti delle edizioni in un ambiente di test usare
+`npm run seed:editions`, impostando `LITE_PASSWORD` e `PRO_PASSWORD` senza
+salvare le password nel repository.
 
 ## Note operative
 

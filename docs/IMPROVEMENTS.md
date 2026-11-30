@@ -56,8 +56,8 @@ aplicación.
    presupuestos.
 6. Permitir que cada profesional gestione sus clientes y sus presupuestos.
 7. Permitir catálogo, precios y plantillas propias por profesional.
-8. Adaptar el PDF para utilizar los datos fiscales y la marca del profesional.
-9. Añadir dashboard profesional con estados, búsqueda, filtros e historial.
+8. [x] Adaptar el PDF para utilizar los datos fiscales y la marca del profesional.
+9. [x] Añadir dashboard profesional con estados, búsqueda, filtros e historial.
 
 ### P2 — Acceso del cliente final
 
@@ -89,6 +89,25 @@ El profesional asociado a una organización puede completar y modificar su perfi
 validan en servidor y se incorporan al PDF: razón social, NIF/Partita IVA,
 dirección, contacto, prefijo, pie de página y URL del logo. La migración segura se
 aplica con `npm run db:push`.
+
+## Pendientes priorizados
+
+1. **Gestión de clientes finales**: permitir al profesional crear, editar, vincular
+   y consultar sus clientes y sus presupuestos.
+2. **Catálogo por organización**: permitir que cada profesional gestione sus
+   modelos, precios y plantillas sin afectar a otras organizaciones.
+3. **Acceso del cliente final**: enlaces seguros, visualización, envío,
+   aceptación/rechazo y notificaciones por email.
+4. **Localización completa**: italiano, español e inglés, manteniendo italiano
+   como idioma inicial.
+5. **Render de producción**: sustituir la imagen de catálogo por un proveedor
+   real y añadir el render al PDF.
+6. **Operación en producción**: monitoring, backups verificados, límites de uso,
+   planes y suscripciones.
+
+Para preparar usuarios de edición en un entorno de prueba se puede usar
+`npm run seed:editions`, configurando `LITE_PASSWORD` y `PRO_PASSWORD` sin
+guardar esas contraseñas en el repositorio.
 
 ## Incidencias resueltas
 

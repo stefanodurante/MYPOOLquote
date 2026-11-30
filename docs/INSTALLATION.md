@@ -69,6 +69,16 @@ Para comprobar el aislamiento entre organizaciones:
 npm run test:multiuser
 ```
 
+Para crear usuarios de prueba de las ediciones LITE y PRO:
+
+```bash
+LITE_PASSWORD='elige-una-password-segura' \
+PRO_PASSWORD='elige-otra-password-segura' \
+npm run seed:editions
+```
+
+No guardes estas contraseñas en Git ni las compartas en documentación pública.
+
 ## Desarrollo
 
 ```bash
