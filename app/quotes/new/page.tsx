@@ -30,7 +30,14 @@ export default async function NewQuotePage({
         </div>
         <div className="builder-actions"><Link href="/" className="muted">← Preventivi</Link>{context.role === "staff" && <Link href="/admin" className="muted">Amministrazione</Link>}</div>
       </header>
-      <QuoteBuilder models={catalog.models} prices={catalog.prices} initialQuote={initialQuote} organization={organization} />
+      <QuoteBuilder
+        models={catalog.models}
+        prices={catalog.prices}
+        initialQuote={initialQuote}
+        organization={organization}
+        edition={context.plan}
+        editionLocked={context.role !== "staff"}
+      />
     </main>
   );
 }

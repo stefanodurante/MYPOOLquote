@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { clients, organizations, user } from "@/lib/db/schema";
 import { requireStaff } from "@/lib/session";
 import { isAppRole } from "@/lib/roles";
+import { isAppPlan } from "@/lib/quote/types";
 
 export async function createManagedUser(formData: FormData) {
   await requireStaff();
@@ -14,9 +15,10 @@ export async function createManagedUser(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const role = String(formData.get("role") ?? "");
+  const plan = String(formData.get("plan") ?? "pro");
   const organizationId = String(formData.get("organizationId") ?? "").trim();
 
-  if (!email || !email.includes("@") || password.length < 12 || !name || !isAppRole(role) || role === "staff") {
+  if (!email || !email.includes("@") || password.length < 12 || !name || !isAppRole(role) || role === "staff" || !isAppPlan(plan)) {
     throw new Error("Invalid managed user data.");
   }
   if (!organizationId) throw new Error("Organization is required.");
@@ -30,7 +32,7 @@ export async function createManagedUser(formData: FormData) {
 
   const result = await auth.api.signUpEmail({ body: { email, password, name } });
   if (!result.user?.id) throw new Error("Unable to create user.");
-  await db.update(user).set({ role, organizationId }).where(eq(user.id, result.user.id));
+  await db.update(user).set({ role, organizationId, plan }).where(eq(user.id, result.user.id));
   revalidatePath("/admin/users");
 }
 

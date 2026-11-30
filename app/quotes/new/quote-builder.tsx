@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { saveQuote } from "@/app/actions/quotes";
 import { calculateQuote, euro, applyCatalogModel } from "@/lib/quote/calculate";
+import { PoolRenderPanel, usePoolRender } from "@/app/quotes/new/pool-render";
 import { generateQuotePdf } from "@/lib/quote/pdf";
 import { numericDraft, parseNumericDraft } from "@/lib/quote/numeric-input";
 import {
   DEFAULT_INPUTS,
   DEFAULT_PARTY,
   LINING_OPTIONS,
+  type AppVersion,
   type CatalogModel,
   type QuoteInputs,
   type QuoteMode,
@@ -21,6 +23,8 @@ type Props = {
   models: CatalogModel[];
   prices: Record<string, number>;
   initialQuote?: SavedQuote | null;
+  edition: AppVersion;
+  editionLocked: boolean;
   organization?: {
     legalName: string;
     taxId: string;
@@ -60,11 +64,13 @@ const NUMERIC_INPUTS: ReadonlyArray<{
   { key: "companyMargin", label: "Margine (%)", min: 0, step: "0.1", required: true },
 ];
 
-export default function QuoteBuilder({ models, prices, initialQuote, organization }: Props) {
+export default function QuoteBuilder({ models, prices, initialQuote, organization, edition, editionLocked }: Props) {
   const [step, setStep] = useState(1);
   const [party, setParty] = useState<QuoteParty>(initialQuote ?? DEFAULT_PARTY);
   const [inputs, setInputs] = useState<QuoteInputs>(initialQuote?.inputs ?? DEFAULT_INPUTS);
-  const [appVersion, setAppVersion] = useState<"pro" | "lite">(initialQuote?.appVersion ?? "pro");
+  const [appVersion, setAppVersion] = useState<AppVersion>(
+    editionLocked ? edition : (initialQuote?.appVersion ?? edition),
+  );
   const [quoteMode, setQuoteMode] = useState<QuoteMode>(initialQuote?.quoteMode ?? "completo");
   const [bom, setBom] = useState<ReturnType<typeof calculateQuote>["bom"]>(
     initialQuote?.bomState ?? {},
@@ -110,6 +116,7 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
     () => calculateQuote(inputs, prices, appVersion, quoteMode, bom),
     [inputs, prices, appVersion, quoteMode, bom],
   );
+  const poolRender = usePoolRender(inputs, models);
 
   function updateInput<K extends keyof QuoteInputs>(key: K, value: QuoteInputs[K]) {
     setHasChanges(true);
@@ -279,11 +286,19 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
           <label htmlFor="quote-turnoverTime">Ricircolo<select id="quote-turnoverTime" value={inputs.turnoverTime} onChange={(e) => updateInput("turnoverTime", Number(e.target.value))}><option value={4}>4 ore</option><option value={6}>6 ore</option><option value={8}>8 ore</option></select></label>
         </div>
       </section>}
+      {step === 2 && appVersion === "pro" && (
+        <PoolRenderPanel
+          view={poolRender.view}
+          outdated={poolRender.outdated}
+          canGenerate={poolRender.canGenerate}
+          onGenerate={poolRender.generate}
+        />
+      )}
 
       {step === 3 && <section className="builder-card">
-        <div className="section-heading"><h2>3. Listino e totale</h2><div className="builder-tabs"><button type="button" className={appVersion === "pro" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("pro"); }}>PRO</button><button type="button" className={appVersion === "lite" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("lite"); }}>LITE</button></div></div>
+        <div className="section-heading"><h2>3. Listino e totale</h2>{editionLocked ? <p className="muted">Modalità {edition.toUpperCase()}</p> : <div className="builder-tabs"><button type="button" className={appVersion === "pro" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("pro"); }}>PRO</button><button type="button" className={appVersion === "lite" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("lite"); }}>LITE</button></div>}</div>
         <div className="form-grid">
-          <label htmlFor="quote-mode">Vista PRO<select id="quote-mode" value={quoteMode} onChange={(e) => { setHasChanges(true); setQuoteMode(e.target.value as QuoteMode); }}><option value="completo">Globale</option><option value="edile">Opere edili</option><option value="impianto">Impianto</option></select></label>
+          {appVersion === "pro" && <label htmlFor="quote-mode">Vista PRO<select id="quote-mode" value={quoteMode} onChange={(e) => { setHasChanges(true); setQuoteMode(e.target.value as QuoteMode); }}><option value="completo">Globale</option><option value="edile">Opere edili</option><option value="impianto">Impianto</option></select></label>}
           {NUMERIC_INPUTS.slice(4).map(({ key, label, min, step, required }) => <label key={key} htmlFor={`quote-${key}`}>{label}<input id={`quote-${key}`} name={key} type="text" inputMode="decimal" value={numericDrafts[key]} onChange={(e) => updateNumericInput(key, e.target.value)} min={min} step={step} required={required} aria-invalid={invalidNumericKeys.includes(key)} aria-describedby={invalidNumericKeys.includes(key) ? "quote-numeric-error" : undefined} /></label>)}
         </div>
         {appVersion === "pro" && <ul className="bom-editor">{result.items.map((item) => <li key={item.key}><label><input type="checkbox" checked={result.bom[item.key]?.checked ?? true} onChange={() => toggleItem(item.key)} />{item.name}</label><strong>€ {euro(result.bom[item.key]?.price ?? item.price)}</strong></li>)}</ul>}
@@ -297,14 +312,22 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
           <div><span className="muted">Configurazione</span><strong>{inputs.poolL} × {inputs.poolW} × {inputs.poolH} m</strong><span>{appVersion.toUpperCase()} · {quoteMode}</span></div>
           <div><span className="muted">Totale preventivo</span><strong>€ {euro(result.totals.total)}</strong><span>IVA inclusa</span></div>
         </div>
-        <div className="builder-actions">
-          <button type="button" className="primary-button" onClick={save} disabled={saveState === "saving"}>
-            {saveState === "saving" ? "Salvataggio..." : "Salva preventivo"}
-          </button>
-          <button type="button" className="secondary-button" onClick={async () => generateQuotePdf({ party, inputs, appVersion, quoteMode, items: result.items, bom: result.bom, totals: result.totals, organization: organization ?? undefined })}>Genera PDF</button>
-          {savedQuoteId && <Link href={`/quotes/${savedQuoteId}`} className="secondary-button">Apri preventivo salvato</Link>}
-        </div>
       </section>}
+      {step === 4 && appVersion === "pro" && (
+        <PoolRenderPanel
+          view={poolRender.view}
+          outdated={poolRender.outdated}
+          canGenerate={poolRender.canGenerate}
+          onGenerate={poolRender.generate}
+        />
+      )}
+      {step === 4 && <div className="builder-actions">
+        <button type="button" className="primary-button" onClick={save} disabled={saveState === "saving"}>
+          {saveState === "saving" ? "Salvataggio..." : "Salva preventivo"}
+        </button>
+        <button type="button" className="secondary-button" onClick={async () => generateQuotePdf({ party, inputs, appVersion, quoteMode, items: result.items, bom: result.bom, totals: result.totals, organization: organization ?? undefined })}>Genera PDF</button>
+        {savedQuoteId && <Link href={`/quotes/${savedQuoteId}`} className="secondary-button">Apri preventivo salvato</Link>}
+      </div>}
 
       {message && <p id="quote-numeric-error" className={saveState === "error" ? "form-error" : "save-message"} role={saveState === "error" ? "alert" : "status"} aria-live="polite">{message}</p>}
 

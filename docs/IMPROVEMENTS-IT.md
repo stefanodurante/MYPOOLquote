@@ -2,9 +2,9 @@
 
 ## Versione Demo
 
-La versione visibile attuale è `Demo V1.0.2`. Ogni nuova feature deve
-incrementare la versione patch: `1.0.2` → `1.0.3`. Aggiorna
-`lib/app-version.ts` per mantenere coerenti badge, metadati e PWA.
+La versione visibile attuale è `Demo V1.0.5`. Ogni nuova feature deve
+incrementare la versione patch. Aggiorna `lib/app-version.ts` per mantenere
+coerenti badge, metadati e PWA.
 
 ## Prima della produzione
 
@@ -64,9 +64,11 @@ incrementare la versione patch: `1.0.2` → `1.0.3`. Aggiorna
 4. [x] Aggiungere la guida italiana per installazione e test della PWA.
 5. [x] Rilevare le nuove versioni della PWA e permettere l'aggiornamento
    confermato dall'utente senza interrompere il wizard con modifiche non salvate.
-6. Aggiungere il render visivo della piscina su richiesta nella pagina finale
-   di revisione, con placeholder, loader, immagine del catalogo e avviso se i
-   parametri cambiano. L'integrazione con un provider IA reale sarà successiva.
+6. [x] Render visivo su richiesta in modalità PRO, nei passi «Piscina» e
+   «Revisione»: placeholder, loader, immagine del catalogo con etichetta e avviso
+   se cambiano tipologia, misure, modello o membrana. `Demo V1.0.4`.
+7. Sostituire l'immagine di catalogo con un provider reale e inserire il render
+   nel PDF.
 
 ### P1.5 — Onboarding professionale implementato
 

@@ -2,6 +2,9 @@
   "name": "mypoolquote-app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -20,6 +23,7 @@
     "db:push": "drizzle-kit push",
     "seed:organization": "tsx scripts/seed-organization.ts",
     "seed:professional": "tsx scripts/seed-professional.ts",
+    "seed:editions": "BETTER_AUTH_ALLOW_SIGNUP=true tsx scripts/seed-edition-users.ts",
     "seed:catalog": "tsx scripts/seed-catalog.ts",
     "reset:staff": "tsx scripts/reset-staff.ts",
     "seed:staff": "BETTER_AUTH_ALLOW_SIGNUP=true tsx scripts/seed-staff.ts"

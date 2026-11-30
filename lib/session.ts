@@ -3,11 +3,13 @@ import { auth } from "@/lib/auth";
 import type { AppRole, Permission } from "@/lib/roles";
 import { hasPermission, isAppRole } from "@/lib/roles";
 import { assertRole } from "@/lib/session-authorization";
+import { isAppPlan, type AppVersion } from "@/lib/quote/types";
 
 export type AuthContext = {
   userId: string;
   role: AppRole;
   organizationId: string | null;
+  plan: AppVersion;
 };
 
 export async function getSession() {
@@ -33,6 +35,7 @@ export async function getAuthContext(): Promise<AuthContext> {
     userId: session.user.id,
     role: session.user.role,
     organizationId: session.user.organizationId ?? null,
+    plan: isAppPlan(session.user.plan) ? session.user.plan : "pro",
   };
 }
 

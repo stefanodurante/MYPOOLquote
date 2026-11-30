@@ -45,6 +45,17 @@ PROFESSIONAL_EMAIL=professional@mypoolquote.local \
 PROFESSIONAL_PASSWORD='elige-una-password-segura' \
 npm run seed:professional
 ```
+Para crear los dos profesionales de demostración, uno LITE y otro PRO:
+
+```bash
+npm run db:push
+npm run seed:editions
+```
+
+Usan `LITE_EMAIL` / `LITE_PASSWORD` y `PRO_EMAIL` / `PRO_PASSWORD` de `.env.local`.
+Cada uno tiene su organización (`org-lite` y `org-pro`) y el asistente queda fijo
+en ese plan. Staff sigue pudiendo cambiar entre PRO y LITE.
+
 Si hay que recrearlo:
 
 ```bash

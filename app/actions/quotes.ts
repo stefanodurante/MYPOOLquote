@@ -172,6 +172,9 @@ export async function saveQuote(payload: {
 }): Promise<{ id: string }> {
   const context = await requireQuoteManager();
   validateQuotePayload(payload);
+  if (context.role !== "staff" && payload.appVersion !== context.plan) {
+    throw new Error("Invalid app version for this user.");
+  }
   const now = new Date();
   const id = payload.id ?? crypto.randomUUID();
 

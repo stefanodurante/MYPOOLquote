@@ -1,4 +1,8 @@
 export type AppVersion = "pro" | "lite";
+
+export function isAppPlan(value: unknown): value is AppVersion {
+  return value === "pro" || value === "lite";
+}
 export type QuoteMode = "completo" | "edile" | "impianto";
 export type PoolType = "skimmer" | "sfioratore" | "vetroresina" | "fuoriterra";
 

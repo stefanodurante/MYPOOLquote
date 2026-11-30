@@ -59,6 +59,12 @@ export const auth = betterAuth({
         required: false,
         input: false,
       },
+      plan: {
+        type: "string",
+        required: true,
+        defaultValue: "pro",
+        input: false,
+      },
     },
   },
   plugins: [nextCookies()],

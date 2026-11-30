@@ -37,6 +37,27 @@ export function catalogVisual(type: string, lining: string) {
   return { imageUrl, badgeText };
 }
 
+export function poolRenderSignature(inputs: QuoteInputs) {
+  return [
+    inputs.catalogModel,
+    inputs.poolType,
+    inputs.poolL,
+    inputs.poolW,
+    inputs.poolH,
+    inputs.liningModel,
+  ].join("|");
+}
+
+export function resolvePoolRender(inputs: QuoteInputs, models: CatalogModel[]) {
+  const fallback = catalogVisual(inputs.poolType, inputs.liningModel);
+  const catalogImage = models.find((model) => model.id === inputs.catalogModel)?.imageUrl?.trim();
+  return {
+    imageUrl: catalogImage || fallback.imageUrl,
+    badgeText: fallback.badgeText,
+    fallbackUrl: fallback.imageUrl,
+  };
+}
+
 export function applyCatalogModel(
   models: CatalogModel[],
   id: string,

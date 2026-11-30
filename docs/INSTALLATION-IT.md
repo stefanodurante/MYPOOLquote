@@ -48,6 +48,17 @@ PROFESSIONAL_PASSWORD='scegli-una-password-sicura' \
 npm run seed:professional
 ```
 
+Per creare i due professionisti demo, uno LITE e uno PRO:
+
+```bash
+npm run db:push
+npm run seed:editions
+```
+
+Usano `LITE_EMAIL` / `LITE_PASSWORD` e `PRO_EMAIL` / `PRO_PASSWORD` in `.env.local`.
+Ognuno ha la propria organizzazione (`org-lite` e `org-pro`) e il wizard resta
+fisso su quel piano. Lo staff può ancora passare tra PRO e LITE.
+
 ```bash
 npm run reset:staff
 npm run seed:staff
