@@ -25,6 +25,33 @@ npm run dev
 
 Abre `http://localhost:3000/login`.
 
+## Flujo de trabajo por tareas
+
+Cada tarea nueva debe comenzar en una rama independiente creada desde `master`.
+No se desarrolla directamente en `master` ni se reutiliza una rama de otra
+feature.
+
+```bash
+git switch master
+git pull --ff-only origin master
+git switch -c feat/nombre-corto-de-la-tarea
+```
+
+Al terminar:
+
+```bash
+git status
+npm run typecheck
+npm run lint
+npm run build
+git add .
+git commit -m "feat: describe la tarea"
+git push -u origin feat/nombre-corto-de-la-tarea
+```
+
+Después se revisa y se integra la rama mediante Pull Request. Producción se
+despliega únicamente desde `master`.
+
 ## Comandos
 
 | Comando | Uso |

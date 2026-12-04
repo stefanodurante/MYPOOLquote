@@ -5,8 +5,9 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isLogin = pathname.startsWith("/login");
   const isInstall = pathname.startsWith("/install");
+  const isPrivacy = pathname.startsWith("/privacy");
 
-  if (isLogin || isInstall) {
+  if (isLogin || isInstall || isPrivacy) {
     return NextResponse.next();
   }
 

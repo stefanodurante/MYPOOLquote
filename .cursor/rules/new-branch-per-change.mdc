@@ -1,0 +1,12 @@
+---
+description: Each change is made on its own new git branch
+alwaysApply: true
+---
+
+# New branch for each change
+
+- Start every change on a new branch. Do not edit or commit directly on `master` or `main`.
+- Create the branch before the first file edit, from the current base branch.
+- Use one branch per change. Name it `feat/`, `fix/`, or `docs/` plus a short description, for example `feat/privacy-notice`.
+- Leave unrelated working-tree changes out of that branch's commit.
+- Commit and push only when the user asks.

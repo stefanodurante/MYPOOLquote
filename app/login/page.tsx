@@ -37,8 +37,9 @@ export default async function LoginPage({
           {params.error && <p className="form-error">{t(locale, "invalidCredentials")}</p>}
           <button className="primary-button">{t(locale, "signIn")}</button>
         </form>
-        <p className="form-hint">
+        <p className="auth-links">
           <Link href="/install">{t(locale, "installLink")}</Link>
+          <Link href="/privacy">{t(locale, "privacyLink")}</Link>
         </p>
       </section>
     </main>

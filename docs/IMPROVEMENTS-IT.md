@@ -2,7 +2,7 @@
 
 ## Versione Demo
 
-La versione visibile attuale è `Demo V1.0.6`. Ogni nuova feature deve
+La versione visibile attuale è `Demo V1.0.7`. Ogni nuova feature deve
 incrementare la versione patch. Aggiorna `lib/app-version.ts` per mantenere
 coerenti badge, metadati e PWA.
 

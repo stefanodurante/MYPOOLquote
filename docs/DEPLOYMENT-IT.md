@@ -7,6 +7,30 @@
 3. Configura le variabili in Project Settings, mai nel repository.
 4. Esegui il primo deploy.
 
+## Regola delle branch
+
+Ogni nuova attività deve iniziare in una branch nuova creata da `master`.
+Non sviluppare direttamente su `master` e non riutilizzare una branch di
+un'altra feature:
+
+```bash
+git switch master
+git pull --ff-only origin master
+git switch -c feat/nome-breve-dell-attivita
+```
+
+Prima di integrare la branch:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+git push -u origin feat/nome-breve-dell-attivita
+```
+
+La branch viene revisionata tramite Pull Request e la produzione viene
+pubblicata solo dopo l'integrazione in `master`.
+
 Variabili minime:
 
 ```env

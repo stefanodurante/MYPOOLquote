@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { DemoBadge } from "./demo-badge";
 import { PwaRegister } from "./pwa-register";
 import { LanguageSwitcher } from "./language-switcher";
 import { DEMO_VERSION_LABEL } from "@/lib/app-version";
+import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
 const geistSans = Geist({
@@ -51,6 +53,9 @@ export default async function RootLayout({
         <PwaRegister locale={locale} />
         <LanguageSwitcher locale={locale} label={locale === "it" ? "Lingua" : locale === "es" ? "Idioma" : "Language"} />
         {children}
+        <footer className="site-footer">
+          <Link href="/privacy">{t(locale, "privacyLink")}</Link>
+        </footer>
       </body>
     </html>
   );

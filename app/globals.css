@@ -180,13 +180,50 @@ input {
   font-size: 18px;
 }
 
-.install-section ol {
+.install-section ol,
+.install-section ul {
   display: grid;
   gap: 8px;
   margin: 0;
   padding-left: 22px;
   color: #cbd5e1;
   font-size: 14px;
+}
+
+.install-section p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 22px;
+}
+
+.auth-links a,
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.auth-links a:focus-visible,
+.site-footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.site-footer {
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px 28px;
 }
 
 .install-card .form-hint {

@@ -3,9 +3,31 @@
 ## Vercel
 
 1. Importa el repositorio `stefanodurante/MYPOOLquote`.
-2. Selecciona el branch `feat/nextjs-staff-foundation` para pruebas o `main` para producción.
+2. Selecciona `master` para producción. Cada tarea debe desarrollarse en una
+   rama nueva creada desde `master`, por ejemplo:
+
+   ```bash
+   git switch master
+   git pull --ff-only origin master
+   git switch -c feat/nombre-corto-de-la-tarea
+   ```
+
+   No reutilices ramas de otras features ni hagas cambios directamente en
+   `master`.
 3. Configura las variables de entorno en Project Settings, nunca en Git.
 4. Ejecuta el primer despliegue.
+
+Antes de integrar una tarea:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+git push -u origin feat/nombre-corto-de-la-tarea
+```
+
+Revisa la rama mediante Pull Request y despliega producción únicamente después
+de integrarla en `master`.
 
 Variables mínimas:
 
