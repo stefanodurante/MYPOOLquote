@@ -18,6 +18,7 @@ import {
   type QuoteParty,
   type SavedQuote,
 } from "@/lib/quote/types";
+import { t, type Locale } from "@/lib/i18n";
 
 type Props = {
   models: CatalogModel[];
@@ -25,6 +26,7 @@ type Props = {
   initialQuote?: SavedQuote | null;
   edition: AppVersion;
   editionLocked: boolean;
+  locale: Locale;
   organization?: {
     legalName: string;
     taxId: string;
@@ -55,16 +57,16 @@ const NUMERIC_INPUTS: ReadonlyArray<{
   step: string;
   required?: boolean;
 }> = [
-  { key: "poolL", label: "Lunghezza (m)", min: 0.1, step: "0.1", required: true },
-  { key: "poolW", label: "Larghezza (m)", min: 0.1, step: "0.1", required: true },
-  { key: "poolH", label: "Profondità (m)", min: 0.1, step: "0.1", required: true },
-  { key: "solariumArea", label: "Solarium (mq)", min: 0, step: "0.1" },
-  { key: "materialMarkup", label: "Ricarico materiali (%)", min: 0, step: "0.1", required: true },
-  { key: "laborMarkup", label: "Manodopera (%)", min: 0, step: "0.1", required: true },
-  { key: "companyMargin", label: "Margine (%)", min: 0, step: "0.1", required: true },
+  { key: "poolL", label: "length", min: 0.1, step: "0.1", required: true },
+  { key: "poolW", label: "width", min: 0.1, step: "0.1", required: true },
+  { key: "poolH", label: "depth", min: 0.1, step: "0.1", required: true },
+  { key: "solariumArea", label: "solarium", min: 0, step: "0.1" },
+  { key: "materialMarkup", label: "materialMarkup", min: 0, step: "0.1", required: true },
+  { key: "laborMarkup", label: "laborMarkup", min: 0, step: "0.1", required: true },
+  { key: "companyMargin", label: "companyMargin", min: 0, step: "0.1", required: true },
 ];
 
-export default function QuoteBuilder({ models, prices, initialQuote, organization, edition, editionLocked }: Props) {
+export default function QuoteBuilder({ models, prices, initialQuote, organization, edition, editionLocked, locale }: Props) {
   const [step, setStep] = useState(1);
   const [party, setParty] = useState<QuoteParty>(initialQuote ?? DEFAULT_PARTY);
   const [inputs, setInputs] = useState<QuoteInputs>(initialQuote?.inputs ?? DEFAULT_INPUTS);
@@ -167,7 +169,7 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
   function nextStep() {
     if (step === 1 && !party.clientName.trim()) {
       setSaveState("error");
-      setMessage("Inserisci il nome del cliente prima di continuare.");
+      setMessage(t(locale, "invalidCustomer"));
       return;
     }
     if (step === 2) {
@@ -179,13 +181,13 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
       if (invalidKeys.length > 0) {
         setSaveState("error");
         setInvalidNumericKeys(invalidKeys);
-        setMessage("Inserisci misure della piscina maggiori di zero.");
+        setMessage(t(locale, "invalidMeasurements"));
         return;
       }
     }
     if (step === 2 && (inputs.poolL <= 0 || inputs.poolW <= 0 || inputs.poolH <= 0)) {
       setSaveState("error");
-      setMessage("Inserisci misure della piscina maggiori di zero.");
+      setMessage(t(locale, "invalidMeasurements"));
       return;
     }
     if (step === 3) {
@@ -197,7 +199,7 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
       if (invalidKeys.length > 0) {
         setSaveState("error");
         setInvalidNumericKeys(invalidKeys);
-        setMessage("Inserisci ricarichi e margine validi, uguali o maggiori di zero.");
+        setMessage(t(locale, "invalidMarkups"));
         return;
       }
     }
@@ -208,12 +210,12 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
 
   async function save() {
     if (!party.clientName.trim()) {
-      setMessage("Inserisci il nome del cliente.");
+      setMessage(t(locale, "invalidCustomer"));
       setSaveState("error");
       return;
     }
     setSaveState("saving");
-    setMessage("Salvataggio...");
+    setMessage(t(locale, "saving"));
     try {
       const saved = await saveQuote({
         id: initialQuote?.id,
@@ -228,24 +230,24 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
       setSavedQuoteId(saved.id);
       setHasChanges(false);
       setSaveState("saved");
-      setMessage(`Preventivo salvato: ${saved.id.slice(0, 8)}`);
+      setMessage(`${t(locale, "savedMessage")}: ${saved.id.slice(0, 8)}`);
     } catch (error) {
       setSaveState("error");
       const reason = error instanceof Error ? error.message : "";
       setMessage(
         reason === "Unauthorized"
-          ? "Sessione scaduta. Accedi nuovamente."
+          ? t(locale, "sessionExpired")
           : reason.startsWith("Invalid")
-            ? "Controlla i dati inseriti prima di salvare."
-            : "Salvataggio non riuscito. Verifica la connessione e riprova.",
+            ? t(locale, "invalidData")
+            : t(locale, "connectionError"),
       );
     }
   }
 
   return (
     <div className="builder">
-      <div className="wizard-progress" aria-label="Progresso preventivo">
-        {[["1", "Cliente"], ["2", "Piscina"], ["3", "Listino"], ["4", "Revisione"]].map(([number, label]) => (
+      <div className="wizard-progress" aria-label={t(locale, "reviewSave")}>
+        {[[ "1", "customerData" ], [ "2", "poolCatalog" ], [ "3", "priceList" ], [ "4", "reviewSave" ]].map(([number, label]) => (
           <button
             type="button"
             key={number}
@@ -254,22 +256,22 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
             disabled={Number(number) > step}
           >
             <strong>{number}</strong>
-            <span>{label}</span>
+            <span>{t(locale, label)}</span>
           </button>
         ))}
       </div>
 
       {step === 1 && <section className="builder-card">
-        <h2>1. Dati cliente</h2>
+        <h2>1. {t(locale, "customerData")}</h2>
         <div className="form-grid">
           {([
-            ["clientName", "Nome cliente"],
-            ["clientAddress", "Indirizzo cantiere"],
-            ["clientPhone", "Telefono"],
-            ["clientEmail", "Email"],
-            ["builderName", "Azienda"],
-            ["builderRef", "Referente"],
-            ["builderPiva", "Partita IVA"],
+            ["clientName", "customerName"],
+            ["clientAddress", "siteAddress"],
+            ["clientPhone", "phone"],
+            ["clientEmail", "email"],
+            ["builderName", "company"],
+            ["builderRef", "contact"],
+            ["builderPiva", "vatNumber"],
           ] as const).map(([key, label]) => (
             <label key={key} htmlFor={`quote-${key}`}>{label}<input id={`quote-${key}`} name={key} type={key === "clientEmail" ? "email" : "text"} value={party[key]} onChange={(e) => updateParty(key, e.target.value)} required={key === "clientName"} autoComplete={key === "clientEmail" ? "email" : key === "clientName" ? "name" : "street-address"} /></label>
           ))}
@@ -277,13 +279,13 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
       </section>}
 
       {step === 2 && <section className="builder-card">
-        <div className="section-heading"><h2>2. Catalogo e misure</h2><span className="muted">Calcolo live</span></div>
+        <div className="section-heading"><h2>2. {t(locale, "poolCatalog")}</h2><span className="muted">{t(locale, "liveCalculation")}</span></div>
         <div className="form-grid">
-          <label htmlFor="quote-catalogModel">Modello catalogo<select id="quote-catalogModel" value={inputs.catalogModel} onChange={(e) => selectModel(e.target.value)} disabled={models.length === 0}>{models.map((model) => <option value={model.id} key={model.id}>{model.label}</option>)}</select>{models.length === 0 && <small className="form-hint">Nessun modello disponibile. Un membro staff deve eseguire il seed del catalogo.</small>}</label>
-          <label htmlFor="quote-poolType">Tipologia<select id="quote-poolType" value={inputs.poolType} onChange={(e) => updateInput("poolType", e.target.value as QuoteInputs["poolType"])}><option value="skimmer">Skimmer</option><option value="sfioratore">Bordo sfioratore</option><option value="vetroresina">Vetroresina</option><option value="fuoriterra">Fuori terra</option></select></label>
-          {NUMERIC_INPUTS.slice(0, 4).map(({ key, label, min, step, required }) => <label key={key} htmlFor={`quote-${key}`}>{label}<input id={`quote-${key}`} name={key} type="text" inputMode="decimal" value={numericDrafts[key]} onChange={(e) => updateNumericInput(key, e.target.value)} min={min} step={step} required={required} aria-invalid={invalidNumericKeys.includes(key)} aria-describedby={invalidNumericKeys.includes(key) ? "quote-numeric-error" : undefined} /></label>)}
-          <label htmlFor="quote-liningModel">Membrana<select id="quote-liningModel" value={inputs.liningModel} onChange={(e) => updateInput("liningModel", e.target.value)}>{LINING_OPTIONS.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select></label>
-          <label htmlFor="quote-turnoverTime">Ricircolo<select id="quote-turnoverTime" value={inputs.turnoverTime} onChange={(e) => updateInput("turnoverTime", Number(e.target.value))}><option value={4}>4 ore</option><option value={6}>6 ore</option><option value={8}>8 ore</option></select></label>
+          <label htmlFor="quote-catalogModel">{t(locale, "poolModel")}<select id="quote-catalogModel" value={inputs.catalogModel} onChange={(e) => selectModel(e.target.value)} disabled={models.length === 0}>{models.map((model) => <option value={model.id} key={model.id}>{model.label}</option>)}</select>{models.length === 0 && <small className="form-hint">{t(locale, "noCatalog")}</small>}</label>
+          <label htmlFor="quote-poolType">{t(locale, "poolType")}<select id="quote-poolType" value={inputs.poolType} onChange={(e) => updateInput("poolType", e.target.value as QuoteInputs["poolType"])}><option value="skimmer">Skimmer</option><option value="sfioratore">Bordo sfioratore</option><option value="vetroresina">Vetroresina</option><option value="fuoriterra">Fuori terra</option></select></label>
+          {NUMERIC_INPUTS.slice(0, 4).map(({ key, label, min, step, required }) => <label key={key} htmlFor={`quote-${key}`}>{t(locale, label)}<input id={`quote-${key}`} name={key} type="text" inputMode="decimal" value={numericDrafts[key]} onChange={(e) => updateNumericInput(key, e.target.value)} min={min} step={step} required={required} aria-invalid={invalidNumericKeys.includes(key)} aria-describedby={invalidNumericKeys.includes(key) ? "quote-numeric-error" : undefined} /></label>)}
+          <label htmlFor="quote-liningModel">{t(locale, "lining")}<select id="quote-liningModel" value={inputs.liningModel} onChange={(e) => updateInput("liningModel", e.target.value)}>{LINING_OPTIONS.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select></label>
+          <label htmlFor="quote-turnoverTime">{t(locale, "turnover")}<select id="quote-turnoverTime" value={inputs.turnoverTime} onChange={(e) => updateInput("turnoverTime", Number(e.target.value))}><option value={4}>4 {locale === "en" ? "hours" : locale === "es" ? "horas" : "ore"}</option><option value={6}>6 {locale === "en" ? "hours" : locale === "es" ? "horas" : "ore"}</option><option value={8}>8 {locale === "en" ? "hours" : locale === "es" ? "horas" : "ore"}</option></select></label>
         </div>
       </section>}
       {step === 2 && appVersion === "pro" && (
@@ -292,11 +294,12 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
           outdated={poolRender.outdated}
           canGenerate={poolRender.canGenerate}
           onGenerate={poolRender.generate}
+          locale={locale}
         />
       )}
 
       {step === 3 && <section className="builder-card">
-        <div className="section-heading"><h2>3. Listino e totale</h2>{editionLocked ? <p className="muted">Modalità {edition.toUpperCase()}</p> : <div className="builder-tabs"><button type="button" className={appVersion === "pro" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("pro"); }}>PRO</button><button type="button" className={appVersion === "lite" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("lite"); }}>LITE</button></div>}</div>
+        <div className="section-heading"><h2>3. {t(locale, "priceList")}</h2>{editionLocked ? <p className="muted">{edition.toUpperCase()}</p> : <div className="builder-tabs"><button type="button" className={appVersion === "pro" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("pro"); }}>PRO</button><button type="button" className={appVersion === "lite" ? "active" : ""} onClick={() => { setHasChanges(true); setAppVersion("lite"); }}>LITE</button></div>}</div>
         <div className="form-grid">
           {appVersion === "pro" && <label htmlFor="quote-mode">Vista PRO<select id="quote-mode" value={quoteMode} onChange={(e) => { setHasChanges(true); setQuoteMode(e.target.value as QuoteMode); }}><option value="completo">Globale</option><option value="edile">Opere edili</option><option value="impianto">Impianto</option></select></label>}
           {NUMERIC_INPUTS.slice(4).map(({ key, label, min, step, required }) => <label key={key} htmlFor={`quote-${key}`}>{label}<input id={`quote-${key}`} name={key} type="text" inputMode="decimal" value={numericDrafts[key]} onChange={(e) => updateNumericInput(key, e.target.value)} min={min} step={step} required={required} aria-invalid={invalidNumericKeys.includes(key)} aria-describedby={invalidNumericKeys.includes(key) ? "quote-numeric-error" : undefined} /></label>)}
@@ -306,11 +309,11 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
       </section>}
 
       {step === 4 && <section className="builder-card">
-        <h2>4. Revisione e salvataggio</h2>
+        <h2>4. {t(locale, "reviewSave")}</h2>
         <div className="review-grid">
-          <div><span className="muted">Cliente</span><strong>{party.clientName || "Da completare"}</strong><span>{party.clientAddress || "Indirizzo non inserito"}</span></div>
-          <div><span className="muted">Configurazione</span><strong>{inputs.poolL} × {inputs.poolW} × {inputs.poolH} m</strong><span>{appVersion.toUpperCase()} · {quoteMode}</span></div>
-          <div><span className="muted">Totale preventivo</span><strong>€ {euro(result.totals.total)}</strong><span>IVA inclusa</span></div>
+          <div><span className="muted">{t(locale, "customerName")}</span><strong>{party.clientName || "—"}</strong><span>{party.clientAddress || t(locale, "address")}</span></div>
+          <div><span className="muted">{t(locale, "poolCatalog")}</span><strong>{inputs.poolL} × {inputs.poolW} × {inputs.poolH} m</strong><span>{appVersion.toUpperCase()} · {quoteMode}</span></div>
+          <div><span className="muted">{t(locale, "total")}</span><strong>€ {euro(result.totals.total)}</strong><span>{locale === "en" ? "VAT included" : locale === "es" ? "IVA incluido" : "IVA inclusa"}</span></div>
         </div>
       </section>}
       {step === 4 && appVersion === "pro" && (
@@ -319,21 +322,22 @@ export default function QuoteBuilder({ models, prices, initialQuote, organizatio
           outdated={poolRender.outdated}
           canGenerate={poolRender.canGenerate}
           onGenerate={poolRender.generate}
+          locale={locale}
         />
       )}
       {step === 4 && <div className="builder-actions">
         <button type="button" className="primary-button" onClick={save} disabled={saveState === "saving"}>
-          {saveState === "saving" ? "Salvataggio..." : "Salva preventivo"}
+          {saveState === "saving" ? t(locale, "saving") : t(locale, "saveQuote")}
         </button>
-        <button type="button" className="secondary-button" onClick={async () => generateQuotePdf({ party, inputs, appVersion, quoteMode, items: result.items, bom: result.bom, totals: result.totals, organization: organization ?? undefined })}>Genera PDF</button>
-        {savedQuoteId && <Link href={`/quotes/${savedQuoteId}`} className="secondary-button">Apri preventivo salvato</Link>}
+        <button type="button" className="secondary-button" onClick={async () => generateQuotePdf({ party, inputs, appVersion, quoteMode, items: result.items, bom: result.bom, totals: result.totals, organization: organization ?? undefined, locale })}>{t(locale, "generatePdf")}</button>
+        {savedQuoteId && <Link href={`/quotes/${savedQuoteId}`} className="secondary-button">{t(locale, "openSaved")}</Link>}
       </div>}
 
       {message && <p id="quote-numeric-error" className={saveState === "error" ? "form-error" : "save-message"} role={saveState === "error" ? "alert" : "status"} aria-live="polite">{message}</p>}
 
       <div className="wizard-navigation">
-        <button type="button" className="secondary-button" onClick={() => setStep((current) => Math.max(1, current - 1))} disabled={step === 1}>← Indietro</button>
-        {step < 4 && <button type="button" className="primary-button" onClick={nextStep}>Continua →</button>}
+        <button type="button" className="secondary-button" onClick={() => setStep((current) => Math.max(1, current - 1))} disabled={step === 1}>← {t(locale, "back")}</button>
+        {step < 4 && <button type="button" className="primary-button" onClick={nextStep}>{t(locale, "continue")} →</button>}
       </div>
     </div>
   );

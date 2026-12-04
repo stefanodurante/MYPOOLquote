@@ -2,7 +2,7 @@
 
 ## Versionado Demo
 
-La versión visible actual es `Demo V1.0.5`. Cada nueva feature debe incrementar
+La versión visible actual es `Demo V1.0.6`. Cada nueva feature debe incrementar
 la versión patch. Actualiza `lib/app-version.ts` para que el
 badge, los metadatos y la PWA mantengan una versión coherente.
 
@@ -68,8 +68,8 @@ aplicación.
 
 ### P3 — Comercialización y operación
 
-14. Añadir localización en italiano (`it`), español (`es`) e inglés (`en`), con italiano
-    como idioma inicial.
+14. [x] Añadir localización en italiano (`it`), español (`es`) e inglés (`en`), con italiano
+    como idioma inicial y preferencia persistente por cookie.
 15. Añadir planes, límites de uso y suscripciones para profesionales.
 16. Añadir monitoring, backups verificados y preview deployments.
 17. [x] Añadir guía italiana de instalación y prueba de la PWA (`/install` y
@@ -90,16 +90,20 @@ validan en servidor y se incorporan al PDF: razón social, NIF/Partita IVA,
 dirección, contacto, prefijo, pie de página y URL del logo. La migración segura se
 aplica con `npm run db:push`.
 
+La aplicación ofrece selector de idioma `IT/ES/EN` en todas las rutas principales.
+La elección se conserva en la cookie `mypoolquote-locale`; italiano es el idioma
+inicial y también el fallback.
+
 ## Pendientes priorizados
 
-1. **Gestión de clientes finales**: permitir al profesional crear, editar, vincular
+1. **Menú de usuario**: crear un menú de usuario accesible para perfil, cierre de
+   sesión y preferencias; mover allí el selector de idioma `IT/ES/EN`.
+2. **Gestión de clientes finales**: permitir al profesional crear, editar, vincular
    y consultar sus clientes y sus presupuestos.
-2. **Catálogo por organización**: permitir que cada profesional gestione sus
+3. **Catálogo por organización**: permitir que cada profesional gestione sus
    modelos, precios y plantillas sin afectar a otras organizaciones.
-3. **Acceso del cliente final**: enlaces seguros, visualización, envío,
+4. **Acceso del cliente final**: enlaces seguros, visualización, envío,
    aceptación/rechazo y notificaciones por email.
-4. **Localización completa**: italiano, español e inglés, manteniendo italiano
-   como idioma inicial.
 5. **Render de producción**: sustituir la imagen de catálogo por un proveedor
    real y añadir el render al PDF.
 6. **Operación en producción**: monitoring, backups verificados, límites de uso,

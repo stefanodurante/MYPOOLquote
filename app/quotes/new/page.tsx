@@ -3,6 +3,8 @@ import { getQuote, loadCatalog } from "@/app/actions/quotes";
 import { getAuthContext } from "@/lib/session";
 import { getOrganizationProfile } from "@/lib/organization";
 import QuoteBuilder from "./quote-builder";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +15,7 @@ export default async function NewQuotePage({
 }) {
   const { edit } = await searchParams;
   const context = await getAuthContext();
+  const locale = await getLocale();
   const [catalog, initialQuote] = await Promise.all([
     loadCatalog(),
     edit ? getQuote(edit) : Promise.resolve(null),
@@ -25,10 +28,10 @@ export default async function NewQuotePage({
     <main className="dashboard">
       <header className="dashboard-header">
         <div>
-          <p className="eyebrow">MYPOOL QUOTATION</p>
-          <h1>{initialQuote ? "Modifica preventivo" : "Nuovo preventivo"}</h1>
+          <p className="eyebrow">{t(locale, "appName")}</p>
+          <h1>{initialQuote ? t(locale, "edit") : t(locale, "newQuote")}</h1>
         </div>
-        <div className="builder-actions"><Link href="/" className="muted">← Preventivi</Link>{context.role === "staff" && <Link href="/admin" className="muted">Amministrazione</Link>}</div>
+        <div className="builder-actions"><Link href="/" className="muted">← {t(locale, "backToQuotes")}</Link>{context.role === "staff" && <Link href="/admin" className="muted">{t(locale, "administration")}</Link>}</div>
       </header>
       <QuoteBuilder
         models={catalog.models}
@@ -37,6 +40,7 @@ export default async function NewQuotePage({
         organization={organization}
         edition={context.plan}
         editionLocked={context.role !== "staff"}
+        locale={locale}
       />
     </main>
   );

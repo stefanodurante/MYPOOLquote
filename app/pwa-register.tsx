@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "@/lib/app-version";
+import { t, type Locale } from "@/lib/i18n";
 
-export function PwaRegister() {
+export function PwaRegister({ locale }: { locale: Locale }) {
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const hasUnsavedChangesRef = useRef(false);
@@ -81,11 +82,11 @@ export function PwaRegister() {
   return (
     <aside className="pwa-update-banner" role="status" aria-live="polite">
       <div>
-        <strong>Nuova versione disponibile</strong>
-        <span>Puoi aggiornare MYPOOL adesso.</span>
+        <strong>{t(locale, "newVersion")}</strong>
+        <span>{t(locale, "updateNow")}</span>
       </div>
       <button type="button" className="primary-button" onClick={updateNow}>
-        Aggiorna
+        {t(locale, "update")}
       </button>
     </aside>
   );

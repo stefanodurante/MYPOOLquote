@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getQuote, getQuoteEvents } from "@/app/actions/quotes";
 import { getSession } from "@/lib/session";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [quote, events, session] = await Promise.all([getQuote(id), getQuoteEvents(id), getSession()]);
+  const [quote, events, session, locale] = await Promise.all([getQuote(id), getQuoteEvents(id), getSession(), getLocale()]);
   if (!quote) notFound();
 
   return (
@@ -15,9 +17,9 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
       <header className="dashboard-header">
         <div>
           <p className="eyebrow">MYPOOL QUOTATION</p>
-          <h1>Detalle del presupuesto</h1>
+          <h1>{t(locale, "details")}</h1>
         </div>
-        <Link href="/" className="muted">← Preventivos</Link>
+        <Link href="/" className="muted">← {t(locale, "backToQuotes")}</Link>
       </header>
       <section className="builder-card">
         <div className="section-heading">
@@ -25,18 +27,18 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             <h2>{quote.clientName}</h2>
             <p className="muted">{quote.status} · {quote.appVersion.toUpperCase()} · {quote.quoteMode}</p>
           </div>
-          {session?.user.role !== "customer" && <Link href={`/quotes/new?edit=${quote.id}`} className="primary-button">Editar</Link>}
+          {session?.user.role !== "customer" && <Link href={`/quotes/new?edit=${quote.id}`} className="primary-button">{t(locale, "edit")}</Link>}
         </div>
         <div className="form-grid">
-          <p><strong>Dirección</strong><br />{quote.clientAddress}</p>
-          <p><strong>Telefono</strong><br />{quote.clientPhone || "—"}</p>
-          <p><strong>Email</strong><br />{quote.clientEmail || "—"}</p>
-          <p><strong>Dimensiones</strong><br />{quote.inputs.poolL} × {quote.inputs.poolW} × {quote.inputs.poolH} m</p>
-          <p><strong>Total</strong><br />€ {quote.totals.total.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p>
+          <p><strong>{t(locale, "address")}</strong><br />{quote.clientAddress}</p>
+          <p><strong>{t(locale, "phone")}</strong><br />{quote.clientPhone || "—"}</p>
+          <p><strong>{t(locale, "email")}</strong><br />{quote.clientEmail || "—"}</p>
+          <p><strong>{t(locale, "dimensions")}</strong><br />{quote.inputs.poolL} × {quote.inputs.poolW} × {quote.inputs.poolH} m</p>
+          <p><strong>{t(locale, "total")}</strong><br />€ {quote.totals.total.toLocaleString(locale === "en" ? "en-US" : locale === "es" ? "es-ES" : "it-IT", { minimumFractionDigits: 2 })}</p>
         </div>
       </section>
       <section className="builder-card">
-        <h2>Historial</h2>
+        <h2>{t(locale, "history")}</h2>
         <ul className="audit-list">
           {events.map((event) => (
             <li key={event.id}>

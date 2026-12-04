@@ -9,6 +9,7 @@ import type {
   QuoteParty,
   QuoteTotals,
 } from "./types";
+import { t, type Locale } from "@/lib/i18n";
 
 export async function generateQuotePdf(opts: {
   party: QuoteParty;
@@ -18,6 +19,7 @@ export async function generateQuotePdf(opts: {
   items: LineItem[];
   bom: BomState;
   totals: QuoteTotals;
+  locale: Locale;
   organization?: {
     legalName: string;
     taxId: string;
@@ -31,7 +33,7 @@ export async function generateQuotePdf(opts: {
     quoteFooter: string;
   };
 }) {
-  const { party, inputs, appVersion, quoteMode, items, bom, totals, organization } = opts;
+  const { party, inputs, appVersion, quoteMode, items, bom, totals, organization, locale } = opts;
   const doc = new jsPDF();
   const quoteNumber = `${organization?.quotePrefix || "MP"}-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${party.clientName
     .replace(/[^a-zA-Z0-9]/g, "")
@@ -55,54 +57,55 @@ export async function generateQuotePdf(opts: {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(14, 165, 233);
-  doc.text("MYPOOL QUOTATION", 14, 18);
+  doc.text(t(locale, "appName"), 14, 18);
 
   const titlePDF =
     appVersion === "lite"
-      ? "PREVENTIVO CATALOGO (LITE)"
-      : `PREVENTIVO PRO CATALOGO (${quoteMode.toUpperCase()})`;
+      ? `${t(locale, "priceList")} (LITE)`
+      : `${t(locale, "priceList")} PRO (${quoteMode.toUpperCase()})`;
   doc.setFontSize(11);
   doc.setTextColor(80);
   doc.text(titlePDF, 14, 25);
 
   doc.setFontSize(10);
   doc.setTextColor(100);
-  doc.text(`Data: ${new Date().toLocaleDateString("it-IT")}`, 14, 32);
+  const dateLocale = locale === "en" ? "en-US" : locale === "es" ? "es-ES" : "it-IT";
+  doc.text(`${locale === "en" ? "Date" : locale === "es" ? "Fecha" : "Data"}: ${new Date().toLocaleDateString(dateLocale)}`, 14, 32);
   doc.text(`Nº: ${quoteNumber}`, 170, 32, { align: "right" });
 
   doc.setTextColor(0);
   doc.setFont("helvetica", "bold");
-  doc.text("DATI COSTRUTTORE:", 14, 39);
+  doc.text(locale === "en" ? "BUILDER DETAILS:" : locale === "es" ? "DATOS DEL CONSTRUCTOR:" : "DATI COSTRUTTORE:", 14, 39);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `Azienda: ${organization?.legalName || party.builderName} (P.IVA: ${organization?.taxId || party.builderPiva})`,
+    `${t(locale, "company")}: ${organization?.legalName || party.builderName} (${t(locale, "vatNumber")}: ${organization?.taxId || party.builderPiva})`,
     14,
     45,
   );
   if (organization) {
     doc.text(`${organization.address}, ${organization.postalCode} ${organization.city}`, 14, 50);
-    doc.text(`Telefono: ${organization.phone} - Email: ${organization.email}`, 14, 55);
+    doc.text(`${t(locale, "phone")}: ${organization.phone} - ${t(locale, "email")}: ${organization.email}`, 14, 55);
   }
 
   doc.setFont("helvetica", "bold");
-  doc.text("DATI CLIENTE:", 14, organization ? 63 : 53);
+  doc.text(locale === "en" ? "CUSTOMER DETAILS:" : locale === "es" ? "DATOS DEL CLIENTE:" : "DATI CLIENTE:", 14, organization ? 63 : 53);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `Cliente: ${party.clientName} - Cantiere: ${party.clientAddress}`,
+    `${t(locale, "customerName")}: ${party.clientName} - ${t(locale, "siteAddress")}: ${party.clientAddress}`,
     14,
     organization ? 69 : 59,
   );
-  doc.text(`Telefono: ${party.clientPhone} - Email: ${party.clientEmail}`, 14, organization ? 75 : 65);
+  doc.text(`${t(locale, "phone")}: ${party.clientPhone} - ${t(locale, "email")}: ${party.clientEmail}`, 14, organization ? 75 : 65);
 
   doc.setFont("helvetica", "bold");
-  doc.text("SPECIFICHE CATALOGO UFFICIALE:", 14, organization ? 83 : 73);
+  doc.text(locale === "en" ? "OFFICIAL CATALOG SPECIFICATIONS:" : locale === "es" ? "ESPECIFICACIONES DEL CATÁLOGO:" : "SPECIFICHE CATALOGO UFFICIALE:", 14, organization ? 83 : 73);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `Tipologia: ${inputs.poolType.toUpperCase()} | Membrana: Renolit Alkorplan ${inputs.liningModel.toUpperCase()}`,
+    `${t(locale, "poolType")}: ${inputs.poolType.toUpperCase()} | ${t(locale, "lining")}: Renolit Alkorplan ${inputs.liningModel.toUpperCase()}`,
     14,
     organization ? 89 : 79,
   );
-  doc.text(`Dimensioni: ${inputs.poolL}m x ${inputs.poolW}m x ${inputs.poolH}m`, 14, organization ? 95 : 85);
+  doc.text(`${t(locale, "dimensions")}: ${inputs.poolL}m x ${inputs.poolW}m x ${inputs.poolH}m`, 14, organization ? 95 : 85);
 
   let y = organization ? 106 : 96;
 

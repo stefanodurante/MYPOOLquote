@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { DEFAULT_LOCALE, t } from "@/lib/i18n";
 
 export default function ErrorPage({
   error,
@@ -19,11 +20,11 @@ export default function ErrorPage({
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <p className="eyebrow">MYPOOL QUOTATION</p>
-        <h1>Se produjo un error</h1>
-        <p className="muted">No se pudo completar la operación solicitada.</p>
+        <p className="eyebrow">{t(DEFAULT_LOCALE, "appName")}</p>
+        <h1>{t(DEFAULT_LOCALE, "errorTitle")}</h1>
+        <p className="muted">{t(DEFAULT_LOCALE, "errorDescription")}</p>
         <button className="primary-button" onClick={() => reset()}>
-          Reintentar
+          {t(DEFAULT_LOCALE, "retry")}
         </button>
       </section>
     </main>

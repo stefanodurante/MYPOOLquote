@@ -18,6 +18,7 @@
     "test:integration": "tsx scripts/test-integration.ts",
     "test:multiuser": "tsx scripts/test-multiuser.ts",
     "test:professional-profile": "tsx scripts/test-professional-profile.ts",
+    "test:i18n": "tsx scripts/test-i18n.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",
     "setup": "bash scripts/setup.sh",
     "db:push": "drizzle-kit push",

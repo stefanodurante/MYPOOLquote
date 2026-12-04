@@ -3,7 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { DemoBadge } from "./demo-badge";
 import { PwaRegister } from "./pwa-register";
+import { LanguageSwitcher } from "./language-switcher";
 import { DEMO_VERSION_LABEL } from "@/lib/app-version";
+import { getLocale } from "@/lib/i18n-server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,18 +36,20 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="it">
+    <html lang={locale}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <DemoBadge />
-        <PwaRegister />
+        <PwaRegister locale={locale} />
+        <LanguageSwitcher locale={locale} label={locale === "it" ? "Lingua" : locale === "es" ? "Idioma" : "Language"} />
         {children}
       </body>
     </html>

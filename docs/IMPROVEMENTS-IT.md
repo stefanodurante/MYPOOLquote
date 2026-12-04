@@ -2,7 +2,7 @@
 
 ## Versione Demo
 
-La versione visibile attuale è `Demo V1.0.5`. Ogni nuova feature deve
+La versione visibile attuale è `Demo V1.0.6`. Ogni nuova feature deve
 incrementare la versione patch. Aggiorna `lib/app-version.ts` per mantenere
 coerenti badge, metadati e PWA.
 
@@ -58,7 +58,8 @@ coerenti badge, metadati e PWA.
 
 ### P3 — Commercializzazione e operatività
 
-1. Aggiungere localizzazione completa in italiano, spagnolo e inglese.
+1. [x] Aggiungere localizzazione completa in italiano, spagnolo e inglese,
+   con italiano iniziale e preferenza persistente tramite cookie.
 2. Aggiungere piani, limiti e abbonamenti.
 3. Aggiungere monitoring, backup verificati e preview deployment.
 4. [x] Aggiungere la guida italiana per installazione e test della PWA.
@@ -78,16 +79,20 @@ obbligatori sono validati lato server e vengono usati nel PDF: ragione sociale,
 Partita IVA, indirizzo, contatti, prefisso, piè di pagina e URL del logo.
 La migrazione sicura si applica con `npm run db:push`.
 
+L'applicazione offre un selettore `IT/ES/EN` nelle schermate principali. La scelta
+viene salvata nel cookie `mypoolquote-locale`; l'italiano è la lingua iniziale e
+anche il fallback.
+
 ## Attività ancora da completare
 
-1. **Gestione dei clienti finali**: permettere al professionista di creare,
+1. **Menu utente**: creare un menu utente accessibile per profilo, logout e
+   preferenze; spostare lì il selettore della lingua `IT/ES/EN`.
+2. **Gestione dei clienti finali**: permettere al professionista di creare,
    modificare, collegare e consultare clienti e preventivi.
-2. **Catalogo per organizzazione**: permettere a ogni professionista di gestire
+3. **Catalogo per organizzazione**: permettere a ogni professionista di gestire
    modelli, prezzi e template senza modificare altre organizzazioni.
-3. **Accesso del cliente finale**: link sicuri, visualizzazione, invio,
+4. **Accesso del cliente finale**: link sicuri, visualizzazione, invio,
    accettazione/rifiuto e notifiche email.
-4. **Localizzazione completa**: italiano, spagnolo e inglese, mantenendo
-   l'italiano come lingua iniziale.
 5. **Render di produzione**: sostituire l'immagine del catalogo con un provider
    reale e inserire il render nel PDF.
 6. **Operatività in produzione**: monitoring, backup verificati, limiti d'uso,

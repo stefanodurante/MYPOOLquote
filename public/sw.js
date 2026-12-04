@@ -1,4 +1,4 @@
-const APP_VERSION = "1.0.5";
+const APP_VERSION = "1.0.6";
 
 self.addEventListener("install", () => {
   // Keep the worker waiting until the user confirms the update.

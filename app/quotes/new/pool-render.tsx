@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { poolRenderSignature, resolvePoolRender } from "@/lib/quote/calculate";
 import type { CatalogModel, QuoteInputs } from "@/lib/quote/types";
+import { t, type Locale } from "@/lib/i18n";
 
 type RenderPhase = "idle" | "loading" | "ready" | "error";
 
@@ -77,33 +78,34 @@ type PanelProps = {
   outdated: boolean;
   canGenerate: boolean;
   onGenerate: () => void;
+  locale: Locale;
 };
 
-export function PoolRenderPanel({ view, outdated, canGenerate, onGenerate }: PanelProps) {
+export function PoolRenderPanel({ view, outdated, canGenerate, onGenerate, locale }: PanelProps) {
   const showImage = view.phase === "ready" && view.imageUrl;
-  const buttonLabel = view.phase === "idle" ? "Genera render" : "Rigenera render";
+  const buttonLabel = t(locale, "renderGenerate");
 
   return (
     <section className="builder-card pool-render" aria-labelledby="pool-render-title">
-      <h2 id="pool-render-title">Render del catalogo</h2>
+      <h2 id="pool-render-title">{t(locale, "renderReady")}</h2>
       <div className="pool-render-frame">
         {view.phase === "idle" && (
           <div className="pool-render-placeholder">
-            <p>Genera un&apos;immagine del catalogo in base a tipologia, misure e membrana.</p>
+            <p>{t(locale, "renderGenerate")}</p>
             <button type="button" className="primary-button" onClick={onGenerate} disabled={!canGenerate}>
-              Genera render
+              {t(locale, "renderGenerate")}
             </button>
           </div>
         )}
         {view.phase === "loading" && (
           <div className="pool-render-status" role="status" aria-live="polite">
             <span className="pool-render-spinner" aria-hidden="true" />
-            <p>Caricamento immagine del catalogo...</p>
+            <p>{t(locale, "renderGenerating")}</p>
           </div>
         )}
         {view.phase === "error" && (
           <div className="pool-render-status" role="alert">
-            <p>Impossibile caricare l&apos;immagine del catalogo.</p>
+            <p>{t(locale, "connectionError")}</p>
           </div>
         )}
         {showImage && (
@@ -115,12 +117,12 @@ export function PoolRenderPanel({ view, outdated, canGenerate, onGenerate }: Pan
       </div>
       {outdated && (
         <p className="pool-render-warning" role="status">
-          Modifiche rilevate. Rigenera per aggiornare l&apos;immagine.
+          {t(locale, "renderOutdated")}
         </p>
       )}
       {view.phase !== "idle" && (
         <button type="button" className="primary-button" onClick={onGenerate} disabled={!canGenerate || view.phase === "loading"}>
-          {view.phase === "loading" ? "Caricamento..." : buttonLabel}
+          {view.phase === "loading" ? t(locale, "renderGenerating") : buttonLabel}
         </button>
       )}
     </section>
