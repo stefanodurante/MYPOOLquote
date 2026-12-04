@@ -1,7 +1,7 @@
 {
   "name": "MYPOOL Preventivi",
   "short_name": "MYPOOL",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Preventivi professionali per piscine",
   "start_url": "/",
   "scope": "/",

@@ -85,18 +85,24 @@ anche il fallback.
 
 ## Attività ancora da completare
 
-1. **Menu utente**: creare un menu utente accessibile per profilo, logout e
-   preferenze; spostare lì il selettore della lingua `IT/ES/EN`.
-2. **Gestione dei clienti finali**: permettere al professionista di creare,
+1. **Gestione dei clienti finali**: permettere al professionista di creare,
    modificare, collegare e consultare clienti e preventivi.
-3. **Catalogo per organizzazione**: permettere a ogni professionista di gestire
+2. **Catalogo per organizzazione**: permettere a ogni professionista di gestire
    modelli, prezzi e template senza modificare altre organizzazioni.
-4. **Accesso del cliente finale**: link sicuri, visualizzazione, invio,
+3. **Accesso del cliente finale**: link sicuri, visualizzazione, invio,
    accettazione/rifiuto e notifiche email.
-5. **Render di produzione**: sostituire l'immagine del catalogo con un provider
+4. **Render di produzione**: sostituire l'immagine del catalogo con un provider
    reale e inserire il render nel PDF.
-6. **Operatività in produzione**: monitoring, backup verificati, limiti d'uso,
+5. **Operatività in produzione**: monitoring, backup verificati, limiti d'uso,
    piani e abbonamenti.
+
+Completato in `Demo V1.0.7`:
+
+- Menu utente accessibile con profilo, ruolo, piano, logout e selettore della
+  lingua `IT/ES/EN`.
+- Preferenze del tema PRO con modalità chiara/scura e colore del marchio
+  persistente sul dispositivo. Gli account LITE vedono la funzione come
+  esclusiva PRO.
 
 Per preparare utenti delle edizioni in un ambiente di test usare
 `npm run seed:editions`, impostando `LITE_PASSWORD` e `PRO_PASSWORD` senza

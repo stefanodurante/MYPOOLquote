@@ -3,9 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { DemoBadge } from "./demo-badge";
 import { PwaRegister } from "./pwa-register";
-import { LanguageSwitcher } from "./language-switcher";
+import { UserMenu } from "./user-menu";
 import { DEMO_VERSION_LABEL } from "@/lib/app-version";
 import { getLocale } from "@/lib/i18n-server";
+import { getSession } from "@/lib/session";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,6 +43,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const session = await getSession();
   return (
     <html lang={locale}>
       <body
@@ -49,7 +51,15 @@ export default async function RootLayout({
       >
         <DemoBadge />
         <PwaRegister locale={locale} />
-        <LanguageSwitcher locale={locale} label={locale === "it" ? "Lingua" : locale === "es" ? "Idioma" : "Language"} />
+        {session?.user && (
+          <UserMenu
+            locale={locale}
+            name={session.user.name}
+            email={session.user.email}
+            role={session.user.role}
+            plan={session.user.plan ?? "pro"}
+          />
+        )}
         {children}
       </body>
     </html>

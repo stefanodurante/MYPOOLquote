@@ -96,18 +96,24 @@ inicial y también el fallback.
 
 ## Pendientes priorizados
 
-1. **Menú de usuario**: crear un menú de usuario accesible para perfil, cierre de
-   sesión y preferencias; mover allí el selector de idioma `IT/ES/EN`.
-2. **Gestión de clientes finales**: permitir al profesional crear, editar, vincular
+1. **Gestión de clientes finales**: permitir al profesional crear, editar, vincular
    y consultar sus clientes y sus presupuestos.
-3. **Catálogo por organización**: permitir que cada profesional gestione sus
+2. **Catálogo por organización**: permitir que cada profesional gestione sus
    modelos, precios y plantillas sin afectar a otras organizaciones.
-4. **Acceso del cliente final**: enlaces seguros, visualización, envío,
+3. **Acceso del cliente final**: enlaces seguros, visualización, envío,
    aceptación/rechazo y notificaciones por email.
-5. **Render de producción**: sustituir la imagen de catálogo por un proveedor
+4. **Render de producción**: sustituir la imagen de catálogo por un proveedor
    real y añadir el render al PDF.
-6. **Operación en producción**: monitoring, backups verificados, límites de uso,
+5. **Operación en producción**: monitoring, backups verificados, límites de uso,
    planes y suscripciones.
+
+Completado en `Demo V1.0.7`:
+
+- Menú de usuario accesible con perfil, rol, plan, cierre de sesión y selector
+  de idioma `IT/ES/EN`.
+- Preferencias de tema PRO con modo claro/oscuro y color de marca persistente
+  en el dispositivo. Las cuentas LITE conservan el acceso, pero ven la función
+  como exclusiva de PRO.
 
 Para preparar usuarios de edición en un entorno de prueba se puede usar
 `npm run seed:editions`, configurando `LITE_PASSWORD` y `PRO_PASSWORD` sin
